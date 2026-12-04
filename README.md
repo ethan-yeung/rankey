@@ -3,7 +3,7 @@
 Rankey is a a weighted comparison tool for classical piano repertoire, ranking pieces 
 across five dimensions of difficulty.
 
-🎹 **Live soon:** [rankey.app](https://rankey.app)
+🎹 **Live:** [rankey.app](https://rankey.app)
 
 ## About
 

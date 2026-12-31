@@ -396,7 +396,10 @@ def cast_vote(
     db: Session = Depends(get_db),
     session_id: str | None = Cookie(default=None)
 ):
-    
+
+    if vote.winner_piece_id == vote.loser_piece_id:
+        raise HTTPException(status_code=400, detail="A piece cannot be compared with itself")
+
     if session_id is None:
         session_id = str(uuid.uuid4())
         is_prod = os.environ.get("ENV") == "production"

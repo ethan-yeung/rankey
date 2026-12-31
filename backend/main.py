@@ -11,6 +11,7 @@ import random
 import uuid
 from datetime import datetime, timezone, timedelta
 import os
+from elo import calculate_new_ratings
 
 def seed_ratings(db):
     for piece in pieces:
@@ -434,11 +435,7 @@ def cast_vote(
     winner_before = winner.elo
     loser_before = loser.elo
 
-    k = 32
-    expected_winner = 1 / (1 + 10 ** ((loser.elo - winner.elo) / 400))
-    expected_loser = 1 - expected_winner
-    winner.elo = winner.elo + k*(1 - expected_winner)
-    loser.elo = loser.elo + k*(0 - expected_loser)
+    winner.elo, loser.elo = calculate_new_ratings(winner.elo, loser.elo)
 
     winner.win_count += 1
     loser.loss_count += 1

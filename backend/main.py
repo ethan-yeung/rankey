@@ -11,6 +11,7 @@ import random
 import uuid
 from datetime import datetime, timezone, timedelta
 import os
+from elo import calculate_new_ratings
 
 def seed_ratings(db):
     for piece in pieces:
@@ -395,7 +396,10 @@ def cast_vote(
     db: Session = Depends(get_db),
     session_id: str | None = Cookie(default=None)
 ):
-    
+
+    if vote.winner_piece_id == vote.loser_piece_id:
+        raise HTTPException(status_code=400, detail="A piece cannot be compared with itself")
+
     if session_id is None:
         session_id = str(uuid.uuid4())
         is_prod = os.environ.get("ENV") == "production"
@@ -434,11 +438,7 @@ def cast_vote(
     winner_before = winner.elo
     loser_before = loser.elo
 
-    k = 32
-    expected_winner = 1 / (1 + 10 ** ((loser.elo - winner.elo) / 400))
-    expected_loser = 1 - expected_winner
-    winner.elo = winner.elo + k*(1 - expected_winner)
-    loser.elo = loser.elo + k*(0 - expected_loser)
+    winner.elo, loser.elo = calculate_new_ratings(winner.elo, loser.elo)
 
     winner.win_count += 1
     loser.loss_count += 1
